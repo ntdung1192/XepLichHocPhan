@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xếp lịch học phần</title>
+<meta name="claude:search" content="Công cụ xếp lịch học kỳ 2 năm học 2026-2027 cho sinh viên ngành Công nghệ thông tin định hướng ứng dụng (UDU) và Trí tuệ nhân tạo vạn vật (AIoT), khóa D23 đến D26. Chọn ngành, khóa, môn muốn học, buổi sáng hay chiều, rồi dồn lịch vào ít ngày nhất hoặc xếp ngẫu nhiên; công cụ chọn nhóm lớp không trùng giờ và hiện lịch theo tuần. Giao diện đỏ trắng, dùng tốt trên điện thoại. Còn gọi là trình xếp thời khóa biểu, chọn nhóm lớp tín chỉ.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#c4161c;--bg:light-dark(#fff,#111);--ink:light-dark(#161616,#f3f3f3);--mut:light-dark(#666,#a5a5a5);--line:light-dark(#e6e6e6,#2c2c2c);--tint:light-dark(#fdecec,#3a1416);--rink:light-dark(#c4161c,#ff6b6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;font-weight:800}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--rink);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:20px 0 22px}
+header p{margin:8px 0 0;font-size:15px;max-width:62ch}
+header h1{font-size:clamp(30px,6vw,44px)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Xếp lịch học phần</h1>
+    <p>Học kỳ 2 năm học 2026–2027 · UDU và AIoT. Chọn ngành và khóa, sau đó chọn môn; app tự chọn nhóm lớp không trùng giờ.</p>
+  </div>
+</header>
+
+<style>
+main.wrap{padding-top:22px;padding-bottom:40px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-size:14px;color:var(--mut);margin-bottom:8px;padding:0}
+.seg{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:6px}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;line-height:1.2}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.seg label:has(input:checked){border-color:var(--red);background:var(--red);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--rink);outline-offset:2px}
+.seg label:has(input:disabled){opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.seg small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.subs{display:grid;gap:6px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px}
+.info{display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--mut)}
+.info.on{border-color:var(--red);background:var(--red);color:#fff}
+.subs .tc b{display:block;color:var(--rink);font-size:12px;max-width:9em;white-space:normal;text-align:end}
+.subs label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.subs input{width:20px;height:20px;accent-color:var(--red);margin:0}
+.subs .tc{font-size:13px;color:var(--mut);white-space:nowrap}
+.subs em{font-style:normal;font-size:12px;color:var(--rink);font-weight:700;margin-left:6px}
+.subs label.none{cursor:default;color:var(--mut)}
+.msg{padding:14px 16px;border-left:4px solid var(--red);background:var(--tint)}
+.cols{display:grid;gap:0 18px}
+@media(min-width:760px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<main class="wrap">
+  <style>
+  .step1{max-width:560px}
+  /* Máy tính: dùng hết bề ngang, trang 2 chia hai cột (trái: chọn môn + buổi, phải: lịch) */
+  @media(min-width:1000px){
+    .wrap{max-width:1240px}
+    .step1{margin:4vh auto 0;padding:24px 28px 28px;border:1.5px solid var(--line);border-radius:18px}
+    #step2:not([hidden]){display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 24px;align-items:start}
+    #step2 > .pick{grid-column:1 / -1}
+    #step2 > #subBox,#step2 > #optBox{grid-column:1}
+    #step2 > .zone.res{grid-column:2;grid-row:2 / 5}   /* hàng cuối 1fr hút phần cao dư, vùng 1–2 bên trái không bị giãn */
+    #optBox .cols{grid-template-columns:minmax(0,1fr)}
+    .grid{grid-template-rows:auto repeat(var(--rows,12),34px)!important;font-size:13px}
+    .gb b{font-size:13px}
+  }
+  .go{width:100%;min-height:56px;margin-top:6px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:17px}
+  .pick{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:12px 14px;border-radius:12px;background:var(--tint)}
+  .pick b{font-size:18px;color:var(--rink)}#pickName:focus,#s1h:focus{outline:none}
+  .pick button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--red);background:var(--bg);color:var(--rink);font-weight:700}
+  </style>
+  <section class="step1" id="step1" aria-labelledby="s1h">
+    <h2 id="s1h" tabindex="-1" style="font-size:24px;margin-bottom:14px">Bạn học ngành nào, khóa nào?</h2>
+    <fieldset><legend>Ngành</legend>
+      <div class="seg" style="--c:2">
+        <label><input type="radio" name="nganh" value="UDU" checked>UDU<small>CNTT định hướng ứng dụng</small></label>
+        <label><input type="radio" name="nganh" value="AIoT">AIoT<small>Trí tuệ nhân tạo vạn vật</small></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Khóa</legend>
+      <div class="seg" style="--c:4" id="khoaSeg"></div>
+    </fieldset>
+    <fieldset id="cnBox" hidden><legend>Chuyên ngành</legend>
+      <div class="seg" style="--c:2" id="cnSeg"></div>
+    </fieldset>
+    <button class="go" id="confirm" type="button">Xác nhận →</button>
+  </section>
+
+  <section id="step2" hidden aria-labelledby="pickName">
+    <div class="pick"><span>Đang xếp cho <b id="pickName" tabindex="-1"></b></span><button id="back" type="button">← Đổi ngành/khóa</button></div>
+    <section class="zone" id="subBox" aria-labelledby="zh1">
+      <div class="zh"><span>1</span><h2 id="zh1">Chọn môn</h2></div>
+      <p class="zhint">Bỏ tích những môn bạn không đăng ký.</p>
+      <div class="subs" id="subs"></div>
+    </section>
+    <section class="zone" id="optBox" aria-labelledby="zh2">
+      <div class="zh"><span>2</span><h2 id="zh2">Buổi &amp; cách xếp</h2></div>
+    <div class="cols">
+      <fieldset><legend>Muốn học buổi nào?</legend>
+        <div class="seg">
+          <label><input type="radio" name="buoi" value="sang">Sáng</label>
+          <label><input type="radio" name="buoi" value="chieu">Chiều</label>
+          <label><input type="radio" name="buoi" value="" checked>Buổi nào cũng được</label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Xếp theo cách nào?</legend>
+        <div class="seg" style="--c:2">
+          <label><input type="radio" name="cach" value="it" checked>Dồn vào ít ngày nhất</label>
+          <label><input type="radio" name="cach" value="ngau">Ngẫu nhiên</label>
+        </div>
+      </fieldset>
+    </div>
+    </section>
+
+  <style>
+  .zone{border:1.5px solid var(--line);border-radius:16px;padding:0 16px 16px;margin:0 0 18px;background:var(--bg);scroll-margin-top:12px}
+  .zone:focus{outline:none}
+  .zh{display:flex;align-items:center;gap:10px;margin:0 -16px 14px;padding:12px 16px;background:var(--tint);border-bottom:1.5px solid var(--line);border-radius:15px 15px 0 0}
+  .zh span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:800;font-size:15px}
+  .zh h2{font-size:19px}
+  .zhint{margin:-4px 0 10px;font-size:14px;color:var(--mut)}
+  .zone fieldset:last-child{margin-bottom:0}
+  #resTop:focus{outline:none}
+  .big{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;margin:6px 0 14px}
+  .big b{font-size:clamp(40px,9vw,56px);font-weight:800;color:var(--rink);line-height:1}
+  .big span{color:var(--mut);font-size:15px}
+  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:18px}
+  .week div{border-radius:8px;padding:8px 2px;text-align:center;font-size:13px;font-weight:700;background:var(--line);color:var(--mut)}
+  .week div.on{background:var(--red);color:#fff}
+  .day{border-top:2px solid var(--ink);padding:10px 0 4px}
+  .day h3{margin:0 0 6px;font-size:17px}
+  .cls{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .cls b{font-weight:700;font-variant-numeric:tabular-nums}
+  .cls small{display:block;color:var(--mut);font-size:13px}
+  .warn{margin:0 0 14px;padding:10px 12px;border-left:4px solid var(--red);background:var(--tint);font-size:15px}
+  .meta{margin:18px 0 4px;color:var(--mut);font-size:14px}
+  .tip{margin:0 0 10px;font-size:13px;color:var(--mut)}
+  .stat{margin:-6px 0 14px;font-size:14px;color:var(--mut)}
+  .cn{display:block;width:100%;padding:0;border:0;background:transparent;text-align:start;font:inherit;color:inherit;cursor:pointer}
+  .cn .chev{color:var(--rink);font-weight:800}
+  .again{width:100%;min-height:52px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--rink);font-weight:700}
+  .note{font-size:13px;color:var(--mut);margin:18px 0 0}
+  .seg.view label{min-height:44px}
+  .wnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .wnav button{width:48px;height:44px;border-radius:10px;border:2px solid var(--red);background:transparent;color:var(--rink);font-size:22px;font-weight:800}
+  .wnav button:disabled{border-color:var(--line);color:var(--mut);cursor:not-allowed}
+  .wnav span{text-align:center;font-size:15px}
+  .grid{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+  .gh{padding:6px 2px;text-align:center;font-weight:800;background:var(--tint);color:var(--rink);border-bottom:2px solid var(--ink)}
+  .gt{grid-column:1;display:grid;place-items:center;color:var(--mut);font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
+  .gc{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  .gc.noon{border-bottom:2px solid var(--mut)}
+  .gb{display:block;font:inherit;text-align:start;cursor:pointer;border:0;margin:1px;padding:3px 4px;border-radius:6px;overflow:hidden;line-height:1.2;z-index:1}
+  .gb b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;overflow-wrap:anywhere}
+  .gb small{display:block;font-size:10.5px;opacity:.85;margin-top:2px;overflow-wrap:anywhere}
+  .gb.k0{background:var(--red);color:#fff}
+  .gb.k1{background:var(--ink);color:var(--bg)}
+  .gb.k2{background:var(--tint);color:var(--rink);border:1.5px solid var(--red)}
+  .gb.onl{background:var(--bg);color:var(--ink);border:2px dashed var(--red)}
+  </style>
+  <section class="zone res" aria-live="polite" aria-labelledby="resTop">
+    <div class="zh"><span>3</span><h2 id="resTop" tabindex="-1">Lịch đề xuất</h2></div>
+    <div id="out"></div>
+    <p class="note">Nguồn: file “TKB học kỳ 2 năm học 2026–2027 (dự kiến)” và Phụ lục 3 của Phòng Giáo vụ PTIT. Đây là lịch dự kiến, có thể đổi; đối chiếu lại trên qldt.ptit.edu.vn trước khi đăng ký. Tuần 1 bắt đầu 11/01/2027. Môn chưa có trong file TKB dự kiến không được xếp.</p>
+  </section>
+  </section>
+</main>
+
+<style>
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#fab svg{width:26px;height:26px}
+#fab[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#fabMenu{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;width:min(260px,calc(100vw - 32px));padding:8px;border-radius:16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#fabMenu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:10px;background:transparent;text-align:start;font-weight:600}
+#fabMenu button:hover,#fabMenu button:focus-visible{background:var(--tint)}
+#fabMenu span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--tint);color:var(--rink);font-weight:800;font-size:14px;flex:none}
+body.two{padding-bottom:90px}
+
+</style>
+<div id="fabMenu" role="menu" aria-label="Đi nhanh tới" hidden>
+  <button role="menuitem" data-go="subBox"><span>1</span>Chọn môn</button>
+  <button role="menuitem" data-go="optBox"><span>2</span>Buổi &amp; cách xếp</button>
+  <button role="menuitem" data-go="resTop"><span>3</span>Lịch đề xuất</button>
+  <button role="menuitem" data-go="back"><span>←</span>Đổi ngành/khóa</button>
+  <button role="menuitem" data-go="top"><span>↑</span>Lên đầu trang</button>
+</div>
+<button id="fab" type="button" aria-label="Đi nhanh tới" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+</button>
+
+<style>
+#dlg{width:min(560px,100vw);max-width:100vw;max-height:88vh;margin:auto auto 0;padding:0;border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow:auto}
+@media(min-width:620px){#dlg{margin:auto;border-radius:18px}}
+#dlg::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;z-index:1;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px;background:var(--red);color:#fff}
+.dh h3{margin:0;font-size:20px;line-height:1.2}.dh p{margin:4px 0 0;font-size:14px;opacity:.9}
+.dh .x{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font-size:24px;line-height:1}
+.db{padding:4px 16px 20px}.db h4{margin:16px 0 8px;font-size:16px}
+.gvnow{margin:14px 0 0;font-size:16px}.gvnow b{color:var(--rink)}
+.lockst{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-weight:700;color:var(--rink);font-size:14px}
+.gvs{display:flex;flex-wrap:wrap;gap:6px}
+.gvs button{min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:600;font-size:14px;text-align:start}
+.gvs button small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.gvs button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}.gvs button[aria-pressed=true] small{color:#fff}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--red)}.opt.cur{background:var(--tint)}
+.opt input{width:20px;height:20px;accent-color:var(--red);margin:2px 0 0}
+.opt b{display:block;font-size:15px}.opt small{display:block;color:var(--mut);font-size:13px}
+.dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dbtn button{min-height:48px;border-radius:10px;border:2px solid var(--red);background:transparent;color:var(--rink);font-weight:700;font-size:14px}
+.dbtn button.main{background:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.dmsg{color:var(--rink);font-weight:600;font-size:14px;min-height:1.4em;margin:6px 0 0}
+</style>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div id="dlgBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script type="application/json" id="data">[{"nganh":"UDU","khoa":2023,"cn":"","courses":[{"code":"RIPT1518","name":"Thực tập tốt nghiệp","tc":6,"shared":false,"opts":[]},{"code":"RIPT1519","name":"Khóa luận tốt nghiệp","tc":6,"shared":false,"opts":[]}]},{"nganh":"UDU","khoa":2024,"cn":"Công nghệ phần mềm","courses":[{"code":"BAS1122","name":"Tư tưởng Hồ Chí Minh","tc":2,"shared":false,"opts":[]},{"code":"RIPT1309","name":"Học phần doanh nghiệp 2","tc":3,"shared":false,"opts":[{"s":[[6,2,2,7,0]],"nh":[["04","HT2-HQV","D24CCPM01","Nguyễn Huy Trung"]]},{"s":[[6,4,2,7,0]],"nh":[["05","HT2-HQV","D24CCPM01","Nguyễn Huy Trung"]]},{"s":[[6,8,2,7,0]],"nh":[["06","HT2-HQV","D24CCPM01","Nguyễn Huy Trung"]]}]},{"code":"RIPT1303","name":"Mạng máy tính theo CCNA","tc":4,"shared":false,"opts":[{"s":[[5,1,2,524231,0],[5,3,1,491591,0]],"nh":[["04","401-HQV","D24CCPM01","Nguyễn Xuân Dũng"]]},{"s":[[5,3,1,32640,0],[5,4,2,524231,0]],"nh":[["05","401-HQV","D24CCPM01","Nguyễn Xuân Dũng"]]},{"s":[[5,7,1,131015,0]],"nh":[["06","401-HQV","D24CCPM01","Nguyễn Xuân Dũng"]]}]},{"code":"INT1340","name":"Nhập môn công nghệ phần mềm","tc":3,"shared":false,"opts":[{"s":[[6,1,2,524231,0],[6,3,1,491591,0],[6,13,2,1536,1]],"nh":[["16","102-HQV","D24CCPM01","Ngô Văn Nhận"]]},{"s":[[6,3,1,32640,0],[6,4,2,524231,0],[6,13,2,6144,1]],"nh":[["17","102-HQV","D24CCPM01","Ngô Văn Nhận"]]},{"s":[[6,10,2,262087,0],[6,12,1,131015,0]],"nh":[["18","102-HQV","D24CCPM01","Ngô Văn Nhận"]]}]},{"code":"INT1427","name":"Kiến trúc và thiết kế phần mềm","tc":3,"shared":false,"opts":[{"s":[[3,1,2,524231,0],[3,3,1,491591,0],[3,13,2,1536,1]],"nh":[["08","401-HQV","D24CCPM01","Ngô Quốc Dũng"]]},{"s":[[3,7,1,131015,0],[3,8,2,262087,0]],"nh":[["09","401-HQV","D24CCPM01","Ngô Quốc Dũng"]]},{"s":[[3,10,2,262087,0],[3,12,1,131015,0]],"nh":[["10","401-HQV","D24CCPM01","Ngô Quốc Dũng"]]}]},{"code":"RIPT1410","name":"Thiết kế giao diện người dùng","tc":3,"shared":false,"opts":[{"s":[[3,3,1,32640,0],[3,4,2,131015,0]],"nh":[["01","402-HQV","D24CCPM01","Trần Quang Đại"]]},{"s":[[3,7,1,32711,0],[3,8,2,32711,0]],"nh":[["02","402-HQV","D24CCPM01","Trần Quang Đại"]]},{"s":[[3,10,2,32711,0],[3,12,1,32711,0]],"nh":[["03","402-HQV","D24CCPM01","Trần Quang Đại"]]}]},{"code":"SKD1111","name":"Kỹ năng đổi mới sáng tạo","tc":1,"shared":false,"opts":[{"s":[[7,8,2,253952,0]],"nh":[["46","HT2-HQV","D24CCPM01","Bùi Việt Anh"]]},{"s":[[7,10,2,253952,0]],"nh":[["47","HT2-HQV","D24CCPM01","Bùi Việt Anh"]]}]}]},{"nganh":"UDU","khoa":2024,"cn":"Hệ thống thông tin","courses":[{"code":"BAS1122","name":"Tư tưởng Hồ Chí Minh","tc":2,"shared":false,"opts":[]},{"code":"RIPT1309","name":"Học phần doanh nghiệp 2","tc":3,"shared":false,"opts":[{"s":[[2,2,2,7,0]],"nh":[["01","102-HQV","D24CCHT01","Nguyễn Huy Trung"]]},{"s":[[2,8,2,7,0]],"nh":[["02","102-HQV","D24CCHT01","Nguyễn Huy Trung"]]},{"s":[[2,10,2,7,0]],"nh":[["03","102-HQV","D24CCHT01","Nguyễn Huy Trung"]]}]},{"code":"RIPT1303","name":"Mạng máy tính theo CCNA","tc":4,"shared":false,"opts":[{"s":[[7,1,2,524231,0],[7,3,1,491591,0]],"nh":[["01","101-HQV","D24CCHT01","Nguyễn Xuân Dũng"]]},{"s":[[7,3,1,32640,0],[7,4,2,524231,0]],"nh":[["02","101-HQV","D24CCHT01","Nguyễn Xuân Dũng"]]},{"s":[[7,7,1,131015,0]],"nh":[["03","101-HQV","D24CCHT01","Nguyễn Xuân Dũng"]]}]},{"code":"RIPT1416","name":"Nhập môn DevOps","tc":3,"shared":false,"opts":[{"s":[[2,3,1,32640,0],[2,4,2,65479,0]],"nh":[["01","HT2-HQV","D24CCHT01","Viện sẽ thuê Thỉnh giảng"]]},{"s":[[2,7,1,32711,0],[2,8,2,16327,0]],"nh":[["02","HT2-HQV","D24CCHT01","Viện sẽ thuê Thỉnh giảng"]]},{"s":[[2,10,2,16327,0],[2,12,1,32711,0]],"nh":[["03","HT2-HQV","D24CCHT01","Viện sẽ thuê Thỉnh giảng"]]}]},{"code":"RIPT1414","name":"Quản trị cơ sở dữ liệu nâng cao","tc":3,"shared":false,"opts":[{"s":[[4,1,2,131015,0],[4,3,1,98375,0]],"nh":[["01","101-HQV","D24CCHT01","Nguyễn Hồng Anh Tấn"]]},{"s":[[4,7,1,32711,0],[4,8,2,16327,0]],"nh":[["02","101-HQV","D24CCHT01","Nguyễn Hồng Anh Tấn"]]},{"s":[[4,10,2,16327,0],[4,12,1,32711,0]],"nh":[["03","101-HQV","D24CCHT01","Nguyễn Hồng Anh Tấn"]]}]},{"code":"RIPT1415","name":"Điện toán đám mây","tc":3,"shared":false,"opts":[{"s":[[4,3,1,32640,0],[4,4,2,524231,0],[4,13,2,6144,1]],"nh":[["01","102-HQV","D24CCHT01","Viện sẽ thuê Thỉnh giảng"]]},{"s":[[4,7,1,131015,0],[4,8,2,262087,0]],"nh":[["02","102-HQV","D24CCHT01","Viện sẽ thuê Thỉnh giảng"]]},{"s":[[4,10,2,262087,0],[4,12,1,131015,0]],"nh":[["03","102-HQV","D24CCHT01","Viện sẽ thuê Thỉnh giảng"]]}]},{"code":"SKD1111","name":"Kỹ năng đổi mới sáng tạo","tc":1,"shared":false,"opts":[{"s":[[3,8,2,253952,0]],"nh":[["44","HT2-HQV","D24CCHT01","Trần An Quân"]]},{"s":[[3,10,2,253952,0]],"nh":[["45","HT2-HQV","D24CCHT01","Trần An Quân"]]}]}]},{"nganh":"UDU","khoa":2025,"cn":"","courses":[{"code":"BAS1151","name":"Kinh tế chính trị Mác- Lênin","tc":2,"shared":false,"opts":[]},{"code":"RIPT1307","name":"Thực hành lập trình Web","tc":3,"shared":false,"opts":[{"s":[[5,1,3,3,0]],"nh":[["01","102-HQV","","Phan Quang Thành"]]},{"s":[[5,4,3,3,0]],"nh":[["02","102-HQV","","Phan Quang Thành"]]},{"s":[[5,7,3,3,0]],"nh":[["03","102-HQV","","Phan Quang Thành"]]},{"s":[[5,10,3,3,0]],"nh":[["04","102-HQV","","Phan Quang Thành"]]},{"s":[[3,1,3,3,0]],"nh":[["05","102-HQV","","Phan Quang Thành"]]},{"s":[[3,4,3,3,0]],"nh":[["06","102-HQV","","Phan Quang Thành"]]}]},{"code":"BAS1159","name":"Tiếng Anh (Course 3)","tc":4,"shared":true,"opts":[{"s":[[2,1,4,262087,0]],"nh":[["01","G04-A2","D25-001","Đoàn Ngọc Hà"],["13","G05-A2","D25-013","Nguyễn Thị Thu (TA)"],["25","G06-A2","D25-025","Phương Văn Mạnh"],["37","104-A2","D25-037","Phạm Thị Nguyên Thư"],["49","105-A2","D25-049","Nguyễn Thị Thuận"]]},{"s":[[2,7,4,262087,0]],"nh":[["02","G04-A2","D25-002","Đoàn Ngọc Hà"],["14","G05-A2","D25-014","Nguyễn Đức Toàn 1"],["26","G06-A2","D25-026","Phương Văn Mạnh"],["38","104-A2","D25-038","Phạm Thị Nguyên Thư"],["50","105-A2","D25-050","Nguyễn Thị Thuận"]]},{"s":[[3,1,4,262087,0]],"nh":[["03","G04-A2","D25-003","Nguyễn Quỳnh Giao"],["15","G05-A2","D25-015","Nguyễn Thị Thu (TA)"],["27","G06-A2","D25-027","Lê Mai Hương"],["39","104-A2","D25-039","Phạm Thị Nguyên Thư"]]},{"s":[[3,7,4,262087,0]],"nh":[["04","G04-A2","D25-004","Nguyễn Quỳnh Giao"],["16","G05-A2","D25-016","Nguyễn Đức Toàn 1"],["28","G06-A2","D25-028","Lê Mai Hương"],["40","104-A2","D25-040","Vũ Thị Thanh Hương"]]},{"s":[[4,1,4,262087,0]],"nh":[["05","G04-A2","D25-005","Nguyễn Thị Lan Phương"],["17","G05-A2","D25-017","Phạm Thị Nguyên Thư"],["29","G06-A2","D25-029","Lê Thị Hồng Hạnh"],["41","104-A2","D25-041","Vũ Thị Thanh Hương"]]},{"s":[[4,7,4,262087,0]],"nh":[["06","G04-A2","D25-006","Đỗ Thị Phương Thúy"],["18","G05-A2","D25-018","Phạm Thị Nguyên Thư"],["30","G06-A2","D25-030","Lê Thị Hồng Hạnh"],["42","104-A2","D25-042","Vũ Thị Thanh Hương"]]},{"s":[[5,1,4,262087,0]],"nh":[["07","G04-A2","D25-007","Cao Thu Hằng"],["19","G05-A2","D25-019","Đoàn Ngọc Hà"],["31","G06-A2","D25-031","Nguyễn Thị Lan Phương"],["43","104-A2","D25-043","Vũ Thị Thanh Hương"]]},{"s":[[5,7,4,262087,0]],"nh":[["08","G04-A2","D25-008","Vũ Thị Sâm"],["20","G05-A2","D25-020","Đoàn Ngọc Hà"],["32","G06-A2","D25-032","Lê Thị Hồng Hạnh"],["44","104-A2","D25-044","Nguyễn Thị Thuận"]]},{"s":[[6,1,4,262087,0]],"nh":[["09","G04-A2","D25-009","Bùi Thị Thanh Mai"],["21","G05-A2","D25-021","Nguyễn Thị Phương Nhung"],["33","G06-A2","D25-033","Nguyễn Thị Lan Phương"],["45","104-A2","D25-045","Nguyễn Thị Thu (TA)"]]},{"s":[[6,7,4,262087,0]],"nh":[["10","G04-A2","D25-010","Nguyễn Đức Toàn 1"],["22","G05-A2","D25-022","Nguyễn Thị Phương Nhung"],["34","G06-A2","D25-034","Lê Thị Hồng Hạnh"],["46","104-A2","D25-046","Cao Thu Hằng"]]},{"s":[[7,1,4,262087,0]],"nh":[["11","G04-A2","D25-011","Nguyễn Đức Toàn 1"],["23","G05-A2","D25-023","Nguyễn Thị Hạnh"],["35","G06-A2","D25-035","Nguyễn Thị Lan Phương"],["47","104-A2","D25-047","Nguyễn Thanh Huyền"]]},{"s":[[7,7,4,262087,0]],"nh":[["12","G04-A2","D25-012","Trần Minh Sơn"],["24","G05-A2","D25-024","Nguyễn Quỳnh Giao"],["36","G06-A2","D25-036","Lê Mai Hương"],["48","104-A2","D25-048","Nguyễn Hồng Nga"]]}]},{"code":"INT1303","name":"An toàn bảo mật hệ thống thông tin","tc":3,"shared":false,"opts":[{"s":[[5,1,2,524231,0],[5,3,1,491591,0]],"nh":[["12","101-HQV","","Nguyễn Huy Trung"]]},{"s":[[5,3,1,32640,0],[5,4,2,524231,0]],"nh":[["13","101-HQV","","Đặng Anh Tuấn"]]},{"s":[[5,7,1,131015,0],[5,8,2,131015,0]],"nh":[["14","101-HQV","","Đặng Anh Tuấn"]]},{"s":[[5,10,2,131015,0],[5,12,1,131015,0]],"nh":[["15","101-HQV","","Đặng Anh Tuấn"]]},{"s":[[3,1,2,524231,0],[3,3,1,491591,0]],"nh":[["16","101-HQV","","Nguyễn Huy Trung"]]},{"s":[[3,3,1,32640,0],[3,4,2,524231,0]],"nh":[["17","101-HQV","","Nguyễn Huy Trung"]]}]},{"code":"INT1450","name":"Quản lý dự án phần mềm","tc":2,"shared":false,"opts":[{"s":[[6,1,2,1991,0],[6,3,1,71,0],[8,1,5,3,1]],"nh":[["01","101-HQV","","Nguyễn Việt Dũng"]]},{"s":[[6,3,1,1920,0],[6,4,2,1991,0],[8,1,5,68,1]],"nh":[["02","101-HQV","","Nguyễn Việt Dũng"]]},{"s":[[6,7,1,1991,0],[6,8,2,1991,0],[8,7,3,3,1]],"nh":[["03","101-HQV","","Nguyễn Việt Dũng"]]},{"s":[[6,10,2,1991,0],[6,12,1,1991,0],[8,10,3,3,1]],"nh":[["04","101-HQV","","Nguyễn Việt Dũng"]]},{"s":[[2,7,1,1991,0],[2,8,2,1991,0],[8,7,3,384,1]],"nh":[["05","101-HQV","","Nguyễn Việt Dũng"]]},{"s":[[2,10,2,1991,0],[2,12,1,1991,0],[8,10,3,384,1]],"nh":[["06","101-HQV","","Nguyễn Việt Dũng"]]}]},{"code":"RIPT1308","name":"Học phần doanh nghiệp 1","tc":3,"shared":false,"opts":[{"s":[[4,2,2,7,0]],"nh":[["01","HT2-HQV","","Phan Lý Huỳnh"]]},{"s":[[4,4,2,7,0]],"nh":[["02","HT2-HQV","","Phan Lý Huỳnh"]]},{"s":[[4,8,2,7,0]],"nh":[["03","HT2-HQV","","Phan Lý Huỳnh"]]},{"s":[[4,10,2,7,0]],"nh":[["04","HT2-HQV","","Phan Lý Huỳnh"]]},{"s":[[7,8,2,7,0]],"nh":[["05","101-HQV","","Phan Lý Huỳnh"]]},{"s":[[7,10,2,7,0]],"nh":[["06","101-HQV","","Phan Lý Huỳnh"]]}]},{"code":"SKD1101","name":"Kỹ năng thuyết trình","tc":1,"shared":false,"opts":[{"s":[[4,1,2,253952,0]],"nh":[["14","HT2-HQV","","Trần Hương Giang"]]},{"s":[[4,3,2,253952,0]],"nh":[["15","HT2-HQV","","Trần Hương Giang"]]},{"s":[[4,8,2,253952,0]],"nh":[["16","HT2-HQV","","Trần Hương Giang"]]},{"s":[[4,10,2,253952,0]],"nh":[["17","HT2-HQV","","Trần Hương Giang"]]}]}]},{"nganh":"UDU","khoa":2026,"cn":"","courses":[{"code":"BAS1107","name":"Giáo dục thể chất 2","tc":2,"shared":false,"opts":[{"s":[[6,1,2,524224,0],[6,3,1,960,0]],"nh":[["17","SAN-A3","D26CQCC01-B","Trương Kim Liên"]]},{"s":[[6,3,1,261120,0],[6,4,2,131008,0]],"nh":[["18","SAN-A3","D26CQCC01-B","Trương Kim Liên"]]},{"s":[[6,7,1,65472,0],[6,8,2,65472,0]],"nh":[["19","SAN-A3","D26CQCC01-B","Nguyễn Duy Trường"]]},{"s":[[6,10,2,65472,0],[6,12,1,65472,0]],"nh":[["20","SAN-A3","D26CQCC01-B","Nguyễn Duy Trường"]]}]},{"code":"BAS1157","name":"Tiếng Anh (Course 1)","tc":4,"shared":true,"opts":[{"s":[[2,1,4,2097088,0]],"nh":[["01","303-A2","D26-001","Nguyễn Thị Thiết"],["13","404-A2","D26-013","Bùi Thị Thanh Mai"],["25","504-A2","D26-025","Đặng Đức Quang"],["37","604-A2","D26-037","Phương Thị Hồng Hà"],["49","704-A2","D26-049","Nguyễn Thị Phương Nhung"]]},{"s":[[2,7,4,2097088,0]],"nh":[["02","303-A2","D26-002","Nguyễn Thị Thiết"],["14","404-A2","D26-014","Đặng Đức Quang"],["26","504-A2","D26-026","Đỗ Thị Phương Thúy"],["38","604-A2","D26-038","Phương Thị Hồng Hà"],["50","704-A2","D26-050","Cao Thu Hằng"]]},{"s":[[3,1,4,2097088,0]],"nh":[["03","105-A2","D26-003","Phương Văn Mạnh"],["15","303-A2","D26-015","Đặng Đức Quang"],["27","404-A2","D26-027","Trần Minh Sơn"],["39","504-A2","D26-039","Vũ Thanh Phượng"],["51","604-A2","D26-051","Nguyễn Thanh Huyền"],["61","704-A2","D26-061","Bùi Sỹ Thắng"]]},{"s":[[3,7,4,2097088,0]],"nh":[["04","105-A2","D26-004","Lê Thị Hồng Hạnh"],["16","303-A2","D26-016","Đặng Đức Quang"],["28","404-A2","D26-028","Trần Minh Sơn"],["40","504-A2","D26-040","Vũ Thanh Phượng"],["52","604-A2","D26-052","Nguyễn Thị Lan Phương"],["62","704-A2","D26-062","Bùi Sỹ Thắng"]]},{"s":[[4,1,4,2097088,0]],"nh":[["05","105-A2","D26-005","Nguyễn Hồng Nga"],["17","303-A2","D26-017","Đoàn Ngọc Hà"],["29","404-A2","D26-029","Lê Mai Hương"],["41","504-A2","D26-041","Đặng Đức Quang"],["53","604-A2","D26-053","Phan Hồng Nga"],["63","704-A2","D26-063","Nguyễn Thị Hương"]]},{"s":[[4,7,4,2097088,0]],"nh":[["06","105-A2","D26-006","Nguyễn Thị Thiết"],["18","303-A2","D26-018","Đoàn Ngọc Hà"],["30","404-A2","D26-030","Bùi Sỹ Thắng"],["42","504-A2","D26-042","Bùi Thị Thanh Mai"],["54","604-A2","D26-054","Nguyễn Thị Thu (TA)"],["64","704-A2","D26-064","Nguyễn Thị Hương"]]},{"s":[[5,1,4,2097088,0]],"nh":[["07","105-A2","D26-007","Nguyễn Hồng Nga"],["19","303-A2","D26-019","Phương Thị Hồng Hà"],["31","404-A2","D26-031","Phương Văn Mạnh"],["43","504-A2","D26-043","Nguyễn Thị Hạnh"],["55","604-A2","D26-055","Nguyễn Thanh Huyền"],["65","704-A2","D26-065","Bùi Sỹ Thắng"]]},{"s":[[5,7,4,2097088,0]],"nh":[["08","105-A2","D26-008","Nguyễn Hồng Nga"],["20","303-A2","D26-020","Phương Thị Hồng Hà"],["32","404-A2","D26-032","Nguyễn Thị Lan Phương"],["44","504-A2","D26-044","Nguyễn Thị Thiết"],["56","604-A2","D26-056","Nguyễn Thanh Huyền"],["66","704-A2","D26-066","Bùi Sỹ Thắng"]]},{"s":[[6,1,4,2097088,0]],"nh":[["09","105-A2","D26-009","Nguyễn Quỳnh Giao"],["21","303-A2","D26-021","Vũ Thanh Phượng"],["33","404-A2","D26-033","Phương Thị Hồng Hà"],["45","504-A2","D26-045","Cao Thu Hằng"],["57","604-A2","D26-057","Vũ Thị Sâm"],["67","704-A2","D26-067","Phan Hồng Nga"]]},{"s":[[6,7,4,2097088,0]],"nh":[["10","105-A2","D26-010","Nguyễn Quỳnh Giao"],["22","303-A2","D26-022","Nguyễn Thị Hạnh"],["34","404-A2","D26-034","Vũ Thị Sâm"],["46","504-A2","D26-046","Phan Hồng Nga"],["58","604-A2","D26-058","Nguyễn Thị Thuận"],["68","704-A2","D26-068","Trần Minh Sơn"]]},{"s":[[7,1,4,2097088,0]],"nh":[["11","105-A2","D26-011","Bùi Thị Thanh Mai"],["23","303-A2","D26-023","Nguyễn Thị Thiết"],["35","404-A2","D26-035","Nguyễn Quỳnh Giao"],["47","504-A2","D26-047","Vũ Thị Thanh Hương"],["59","604-A2","D26-059","Đỗ Thị Phương Thúy"],["69","704-A2","D26-069","Nguyễn Thị Thuận"]]},{"s":[[7,7,4,2097088,0]],"nh":[["12","105-A2","D26-012","Nguyễn Thị Hương"],["24","303-A2","D26-024","Nguyễn Thị Thiết"],["36","404-A2","D26-036","Phan Hồng Nga"],["48","504-A2","D26-048","Nguyễn Thanh Huyền"],["60","604-A2","D26-060","Nguyễn Thị Hạnh"],["70","704-A2","D26-070","Nguyễn Thị Thuận"]]}]},{"code":"BAS1204","name":"Giải tích 2","tc":3,"shared":false,"opts":[{"s":[[7,7,1,2097088,0],[7,8,2,2097088,0]],"nh":[["01","301-A2","D26CQCC01-B","Bùi Quốc Hưng"]]},{"s":[[7,10,2,2097088,0],[7,12,1,2097088,0]],"nh":[["02","301-A2","D26CQCC01-B","Bùi Quốc Hưng"]]}]},{"code":"BAS1226","name":"Xác suất thống kê","tc":2,"shared":false,"opts":[{"s":[[6,1,2,4177920,0],[6,3,1,3932160,0],[8,1,5,49152,1]],"nh":[["01","205-A3","D26CQCC01-B","Ngô Thị Kim Quy"]]},{"s":[[6,3,1,245760,0],[6,4,2,4177920,0],[8,1,5,196608,1]],"nh":[["02","205-A3","D26CQCC01-B","Ngô Thị Kim Quy"]]}]},{"code":"INT1313","name":"Cơ sở dữ liệu","tc":3,"shared":false,"opts":[{"s":[[4,1,2,4194240,0],[4,3,1,3933120,0]],"nh":[["08","206-A2","D26CQCC01-B","Vũ Văn Thương"]]},{"s":[[4,3,1,261120,0],[4,4,2,4194240,0]],"nh":[["09","206-A2","D26CQCC01-B","Vũ Văn Thương"]]},{"s":[[4,7,1,1048512,0],[4,8,2,524224,0]],"nh":[["10","206-A2","D26CQCC01-B","Vũ Văn Thương"]]},{"s":[[4,10,2,524224,0],[4,12,1,1048512,0]],"nh":[["11","206-A2","D26CQCC01-B","Vũ Văn Thương"]]}]},{"code":"RIPT1302","name":"Lập trình với ngôn ngữ Script","tc":3,"shared":false,"opts":[{"s":[[4,1,2,131008,0],[4,3,1,960,0]],"nh":[["01","505-A2","D26CQCC01-B","Trần Minh Hiếu"]]},{"s":[[4,3,1,64512,0],[4,4,2,65472,0]],"nh":[["02","505-A2","D26CQCC01-B","Trần Minh Hiếu"]]},{"s":[[4,7,1,4032,0],[4,8,2,65472,0]],"nh":[["03","505-A2","D26CQCC01-B","Trần Minh Hiếu"]]},{"s":[[4,10,2,65472,0],[4,12,1,4032,0]],"nh":[["04","505-A2","D26CQCC01-B","Trần Minh Hiếu"]]}]}]},{"nganh":"AIoT","khoa":2025,"cn":"","courses":[{"code":"BAS1152","name":"Chủ nghĩa xã hội khoa học","tc":2,"shared":false,"opts":[]},{"code":"BAS1159","name":"Tiếng Anh (Course 3)","tc":4,"shared":true,"opts":[{"s":[[2,1,4,262087,0]],"nh":[["01","G04-A2","D25-001","Đoàn Ngọc Hà"],["13","G05-A2","D25-013","Nguyễn Thị Thu (TA)"],["25","G06-A2","D25-025","Phương Văn Mạnh"],["37","104-A2","D25-037","Phạm Thị Nguyên Thư"],["49","105-A2","D25-049","Nguyễn Thị Thuận"]]},{"s":[[2,7,4,262087,0]],"nh":[["02","G04-A2","D25-002","Đoàn Ngọc Hà"],["14","G05-A2","D25-014","Nguyễn Đức Toàn 1"],["26","G06-A2","D25-026","Phương Văn Mạnh"],["38","104-A2","D25-038","Phạm Thị Nguyên Thư"],["50","105-A2","D25-050","Nguyễn Thị Thuận"]]},{"s":[[3,1,4,262087,0]],"nh":[["03","G04-A2","D25-003","Nguyễn Quỳnh Giao"],["15","G05-A2","D25-015","Nguyễn Thị Thu (TA)"],["27","G06-A2","D25-027","Lê Mai Hương"],["39","104-A2","D25-039","Phạm Thị Nguyên Thư"]]},{"s":[[3,7,4,262087,0]],"nh":[["04","G04-A2","D25-004","Nguyễn Quỳnh Giao"],["16","G05-A2","D25-016","Nguyễn Đức Toàn 1"],["28","G06-A2","D25-028","Lê Mai Hương"],["40","104-A2","D25-040","Vũ Thị Thanh Hương"]]},{"s":[[4,1,4,262087,0]],"nh":[["05","G04-A2","D25-005","Nguyễn Thị Lan Phương"],["17","G05-A2","D25-017","Phạm Thị Nguyên Thư"],["29","G06-A2","D25-029","Lê Thị Hồng Hạnh"],["41","104-A2","D25-041","Vũ Thị Thanh Hương"]]},{"s":[[4,7,4,262087,0]],"nh":[["06","G04-A2","D25-006","Đỗ Thị Phương Thúy"],["18","G05-A2","D25-018","Phạm Thị Nguyên Thư"],["30","G06-A2","D25-030","Lê Thị Hồng Hạnh"],["42","104-A2","D25-042","Vũ Thị Thanh Hương"]]},{"s":[[5,1,4,262087,0]],"nh":[["07","G04-A2","D25-007","Cao Thu Hằng"],["19","G05-A2","D25-019","Đoàn Ngọc Hà"],["31","G06-A2","D25-031","Nguyễn Thị Lan Phương"],["43","104-A2","D25-043","Vũ Thị Thanh Hương"]]},{"s":[[5,7,4,262087,0]],"nh":[["08","G04-A2","D25-008","Vũ Thị Sâm"],["20","G05-A2","D25-020","Đoàn Ngọc Hà"],["32","G06-A2","D25-032","Lê Thị Hồng Hạnh"],["44","104-A2","D25-044","Nguyễn Thị Thuận"]]},{"s":[[6,1,4,262087,0]],"nh":[["09","G04-A2","D25-009","Bùi Thị Thanh Mai"],["21","G05-A2","D25-021","Nguyễn Thị Phương Nhung"],["33","G06-A2","D25-033","Nguyễn Thị Lan Phương"],["45","104-A2","D25-045","Nguyễn Thị Thu (TA)"]]},{"s":[[6,7,4,262087,0]],"nh":[["10","G04-A2","D25-010","Nguyễn Đức Toàn 1"],["22","G05-A2","D25-022","Nguyễn Thị Phương Nhung"],["34","G06-A2","D25-034","Lê Thị Hồng Hạnh"],["46","104-A2","D25-046","Cao Thu Hằng"]]},{"s":[[7,1,4,262087,0]],"nh":[["11","G04-A2","D25-011","Nguyễn Đức Toàn 1"],["23","G05-A2","D25-023","Nguyễn Thị Hạnh"],["35","G06-A2","D25-035","Nguyễn Thị Lan Phương"],["47","104-A2","D25-047","Nguyễn Thanh Huyền"]]},{"s":[[7,7,4,262087,0]],"nh":[["12","G04-A2","D25-012","Trần Minh Sơn"],["24","G05-A2","D25-024","Nguyễn Quỳnh Giao"],["36","G06-A2","D25-036","Lê Mai Hương"],["48","104-A2","D25-048","Nguyễn Hồng Nga"]]}]},{"code":"ELE1309","name":"Điện tử số","tc":3,"shared":false,"opts":[{"s":[[7,7,1,65479,0],[7,8,2,131015,0]],"nh":[["05","102-HQV","D25CQTV01-B","Vũ Anh Đào"]]},{"s":[[7,10,2,131015,0],[7,12,1,65479,0]],"nh":[["06","102-HQV","D25CQTV01-B","Vũ Anh Đào"]]}]},{"code":"ELE13101","name":"Xử lý tín hiệu số","tc":3,"shared":false,"opts":[{"s":[[7,7,1,16327,0],[7,8,2,16327,0]],"nh":[["05","401-HQV","D25CQTV01-B","Trần Tuấn Anh"]]},{"s":[[7,10,2,16327,0],[7,12,1,16327,0]],"nh":[["06","401-HQV","D25CQTV01-B","Trần Tuấn Anh"]]}]},{"code":"AI1309","name":"Nhập môn học máy","tc":3,"shared":false,"opts":[{"s":[[2,7,1,262087,0],[2,8,2,262087,0]],"nh":[["01","401-HQV","D25CQTV01-B","Phan Lý Huỳnh"]]},{"s":[[2,10,2,262087,0],[2,12,1,262087,0]],"nh":[["02","401-HQV","D25CQTV01-B","Phan Lý Huỳnh"]]}]},{"code":"TEL1339","name":"Hệ điều hành","tc":2,"shared":false,"opts":[{"s":[[3,1,2,1991,0],[3,3,1,71,0],[8,1,5,384,1]],"nh":[["09","501-HQV","D25CQTV01-B","Nguyễn Thị Thu Hiên"]]},{"s":[[3,3,1,1920,0],[3,4,2,1991,0],[8,1,5,1536,1]],"nh":[["10","501-HQV","D25CQTV01-B","Nguyễn Thị Thu Hiên"]]}]},{"code":"SKD1102","name":"Kỹ năng làm việc nhóm","tc":1,"shared":false,"opts":[{"s":[[2,1,2,253952,0]],"nh":[["24","HT2-HQV","D25CQTV01-B","Trần Hương Giang"]]}]}]},{"nganh":"AIoT","khoa":2026,"cn":"","courses":[{"code":"BAS1150","name":"Triết học Mác- Lênin","tc":3,"shared":false,"opts":[]},{"code":"BAS1204","name":"Giải tích 2","tc":3,"shared":false,"opts":[{"s":[[5,3,1,130048,0],[5,4,2,4194240,0],[5,13,2,114688,1]],"nh":[["24","501-A2","D26CQTV02-B","Lê Bá Long"]]}]},{"code":"RIPT1320","name":"Nhập môn trí tuệ nhân tạo vạn vật","tc":2,"shared":false,"opts":[{"s":[[4,7,1,4177920,0],[4,8,2,4177920,0],[8,7,3,786432,1]],"nh":[["01","202-A3","D26CQTV02-B","Phan Lý Huỳnh"]]},{"s":[[4,10,2,4177920,0],[4,12,1,4177920,0],[8,10,3,786432,1]],"nh":[["02","202-A3","D26CQTV02-B","Phan Lý Huỳnh"]]}]},{"code":"BAS1224","name":"Vật lý 1 và thí nghiệm","tc":4,"shared":false,"opts":[{"s":[[2,1,2,4194240,0],[2,3,1,3933120,0]],"nh":[["02","503-A2","D26CQTV02-B","Cao Tuấn Anh"]]},{"s":[[2,3,1,261120,0],[2,4,2,4194240,0]],"nh":[["03","503-A2","D26CQTV02-B","Cao Tuấn Anh"]]}]},{"code":"BAS1157","name":"Tiếng Anh (Course 1)","tc":4,"shared":true,"opts":[{"s":[[2,1,4,2097088,0]],"nh":[["01","303-A2","D26-001","Nguyễn Thị Thiết"],["13","404-A2","D26-013","Bùi Thị Thanh Mai"],["25","504-A2","D26-025","Đặng Đức Quang"],["37","604-A2","D26-037","Phương Thị Hồng Hà"],["49","704-A2","D26-049","Nguyễn Thị Phương Nhung"]]},{"s":[[2,7,4,2097088,0]],"nh":[["02","303-A2","D26-002","Nguyễn Thị Thiết"],["14","404-A2","D26-014","Đặng Đức Quang"],["26","504-A2","D26-026","Đỗ Thị Phương Thúy"],["38","604-A2","D26-038","Phương Thị Hồng Hà"],["50","704-A2","D26-050","Cao Thu Hằng"]]},{"s":[[3,1,4,2097088,0]],"nh":[["03","105-A2","D26-003","Phương Văn Mạnh"],["15","303-A2","D26-015","Đặng Đức Quang"],["27","404-A2","D26-027","Trần Minh Sơn"],["39","504-A2","D26-039","Vũ Thanh Phượng"],["51","604-A2","D26-051","Nguyễn Thanh Huyền"],["61","704-A2","D26-061","Bùi Sỹ Thắng"]]},{"s":[[3,7,4,2097088,0]],"nh":[["04","105-A2","D26-004","Lê Thị Hồng Hạnh"],["16","303-A2","D26-016","Đặng Đức Quang"],["28","404-A2","D26-028","Trần Minh Sơn"],["40","504-A2","D26-040","Vũ Thanh Phượng"],["52","604-A2","D26-052","Nguyễn Thị Lan Phương"],["62","704-A2","D26-062","Bùi Sỹ Thắng"]]},{"s":[[4,1,4,2097088,0]],"nh":[["05","105-A2","D26-005","Nguyễn Hồng Nga"],["17","303-A2","D26-017","Đoàn Ngọc Hà"],["29","404-A2","D26-029","Lê Mai Hương"],["41","504-A2","D26-041","Đặng Đức Quang"],["53","604-A2","D26-053","Phan Hồng Nga"],["63","704-A2","D26-063","Nguyễn Thị Hương"]]},{"s":[[4,7,4,2097088,0]],"nh":[["06","105-A2","D26-006","Nguyễn Thị Thiết"],["18","303-A2","D26-018","Đoàn Ngọc Hà"],["30","404-A2","D26-030","Bùi Sỹ Thắng"],["42","504-A2","D26-042","Bùi Thị Thanh Mai"],["54","604-A2","D26-054","Nguyễn Thị Thu (TA)"],["64","704-A2","D26-064","Nguyễn Thị Hương"]]},{"s":[[5,1,4,2097088,0]],"nh":[["07","105-A2","D26-007","Nguyễn Hồng Nga"],["19","303-A2","D26-019","Phương Thị Hồng Hà"],["31","404-A2","D26-031","Phương Văn Mạnh"],["43","504-A2","D26-043","Nguyễn Thị Hạnh"],["55","604-A2","D26-055","Nguyễn Thanh Huyền"],["65","704-A2","D26-065","Bùi Sỹ Thắng"]]},{"s":[[5,7,4,2097088,0]],"nh":[["08","105-A2","D26-008","Nguyễn Hồng Nga"],["20","303-A2","D26-020","Phương Thị Hồng Hà"],["32","404-A2","D26-032","Nguyễn Thị Lan Phương"],["44","504-A2","D26-044","Nguyễn Thị Thiết"],["56","604-A2","D26-056","Nguyễn Thanh Huyền"],["66","704-A2","D26-066","Bùi Sỹ Thắng"]]},{"s":[[6,1,4,2097088,0]],"nh":[["09","105-A2","D26-009","Nguyễn Quỳnh Giao"],["21","303-A2","D26-021","Vũ Thanh Phượng"],["33","404-A2","D26-033","Phương Thị Hồng Hà"],["45","504-A2","D26-045","Cao Thu Hằng"],["57","604-A2","D26-057","Vũ Thị Sâm"],["67","704-A2","D26-067","Phan Hồng Nga"]]},{"s":[[6,7,4,2097088,0]],"nh":[["10","105-A2","D26-010","Nguyễn Quỳnh Giao"],["22","303-A2","D26-022","Nguyễn Thị Hạnh"],["34","404-A2","D26-034","Vũ Thị Sâm"],["46","504-A2","D26-046","Phan Hồng Nga"],["58","604-A2","D26-058","Nguyễn Thị Thuận"],["68","704-A2","D26-068","Trần Minh Sơn"]]},{"s":[[7,1,4,2097088,0]],"nh":[["11","105-A2","D26-011","Bùi Thị Thanh Mai"],["23","303-A2","D26-023","Nguyễn Thị Thiết"],["35","404-A2","D26-035","Nguyễn Quỳnh Giao"],["47","504-A2","D26-047","Vũ Thị Thanh Hương"],["59","604-A2","D26-059","Đỗ Thị Phương Thúy"],["69","704-A2","D26-069","Nguyễn Thị Thuận"]]},{"s":[[7,7,4,2097088,0]],"nh":[["12","105-A2","D26-012","Nguyễn Thị Hương"],["24","303-A2","D26-024","Nguyễn Thị Thiết"],["36","404-A2","D26-036","Phan Hồng Nga"],["48","504-A2","D26-048","Nguyễn Thanh Huyền"],["60","604-A2","D26-060","Nguyễn Thị Hạnh"],["70","704-A2","D26-070","Nguyễn Thị Thuận"]]}]},{"code":"BAS1226","name":"Xác xuất thống kê","tc":2,"shared":false,"opts":[{"s":[[2,7,1,4177920,0],[2,8,2,4177920,0],[8,7,3,49152,1]],"nh":[["08","501-A2","D26CQTV02-B","Phạm Thanh Hiếu"]]}]},{"code":"BAS1107","name":"Giáo dục thể chất 2","tc":2,"shared":false,"opts":[{"s":[[4,3,1,261120,0],[4,4,2,131008,0]],"nh":[["91","SAN-A3","D26CQTV02-B","Nguyễn Khắc Dược"]]},{"s":[[4,10,2,65472,0],[4,12,1,65472,0]],"nh":[["92","SAN-A3","D26CQTV02-B","Nguyễn Thị Thúy Ngân"]]}]}]}]</script>
+<script>
+{
+  const DATA = JSON.parse(document.getElementById("data").textContent);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const val = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+  const DAY = { 2: "Thứ Hai", 3: "Thứ Ba", 4: "Thứ Tư", 5: "Thứ Năm", 6: "Thứ Sáu", 7: "Thứ Bảy", 8: "Chủ nhật" };
+  const SHORT = { 2: "T2", 3: "T3", 4: "T4", 5: "T5", 6: "T6", 7: "T7", 8: "CN" };
+  const KHOA = [2023, 2024, 2025, 2026];
+  // session = [thứ, tiết bắt đầu, số tiết, mặt nạ tuần (bit 0 = tuần 1), online 0/1]
+  const clash = (a, b) => a[0] === b[0] && a[1] < b[1] + b[2] && b[1] < a[1] + a[2] && (a[3] & b[3]);
+  const buoiOf = o => { const off = o.s.filter(s => !s[4]); return !off.length ? "" : off.every(s => s[1] <= 6) ? "sang" : off.every(s => s[1] >= 7 && s[1] <= 12) ? "chieu" : "mix"; };
+  const weeks = m => { let a = 0, b = 0; for (let i = 0; i < 23; i++) if (m >> i & 1) { a = a || i + 1; b = i + 1; } return a === b ? `tuần ${a}` : `tuần ${a}–${b}`; };
+
+  let skip = {};                       // môn bỏ tích, theo chương trình
+  try { skip = JSON.parse(localStorage.getItem("xl-skip") || "{}"); } catch (e) {}
+  let list = [], idx = 0, nBest = 0;
+  let allow = {};                      // lịch được phép xếp, theo chương trình → mã môn → [nhóm đầu của lịch]
+  try { allow = JSON.parse(localStorage.getItem("xl-allow") || "{}"); } catch (e) {}
+  const oid = o => o.nh[0][0];
+  const lockOf = (p, c) => { const a = (allow[pid(p)] || {})[c.code]; return !a ? null : Array.isArray(a) ? { ids: a } : a; };
+  const optsOf = (p, c) => { const l = lockOf(p, c); const f = l && c.opts.filter(o => l.ids.includes(oid(o))); return f && f.length ? f : c.opts; };
+  const gvList = o => [...new Set(o.nh.map(n => n[3]).filter(Boolean))];
+  const LOCK = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 ${on ? "8 0v3" : "7.5-1.5"}" fill="none"/></svg>`;
+  const saveAllow = () => { try { localStorage.setItem("xl-allow", JSON.stringify(allow)); } catch (e) {} };
+  const ranges = m => { const r = []; for (let i = 0; i < 23; i++) if (m >> i & 1) { const l = r[r.length - 1]; l && l[1] === i ? l[1] = i + 1 : r.push([i + 1, i + 1]); } return r.map(([a, b]) => a === b ? a : `${a}–${b}`).join(", "); };
+  const summary = o => { const by = {}; for (const s of o.s) { const k = s[0] + (s[4] ? "o" : ""); (by[k] = by[k] || []).push(s); }
+    return Object.entries(by).sort().map(([k, ss]) => `${SHORT[ss[0][0]]} ${k.endsWith("o") ? "online " : ""}tiết ${Math.min(...ss.map(s => s[1]))}–${Math.max(...ss.map(s => s[1] + s[2] - 1))}`).join(" · "); };
+
+  const progs = () => DATA.filter(p => p.nganh === val("nganh") && p.khoa === +val("khoa"));
+  const prog = () => { const ps = progs(); return ps.find(p => p.cn === val("cn")) || ps[0]; };
+  const pid = p => `${p.nganh}-${p.khoa}-${p.cn}`;
+
+  function renderPickers() {
+    const ng = val("nganh"), cur = +val("khoa") || 2025;
+    const has = k => DATA.some(p => p.nganh === ng && p.khoa === k);
+    const pick = has(cur) ? cur : KHOA.find(has);
+    $("khoaSeg").innerHTML = KHOA.map(k => `<label><input type="radio" name="khoa" value="${k}" ${k === pick ? "checked" : ""} ${has(k) ? "" : "disabled"}>D${k % 100}</label>`).join("");
+    const ps = progs();
+    $("cnBox").hidden = ps.length < 2;
+    const cn = val("cn");
+    $("cnSeg").innerHTML = ps.length < 2 ? "" : ps.map((p, i) => `<label><input type="radio" name="cn" value="${esc(p.cn)}" ${(cn ? p.cn === cn : i === 0) ? "checked" : ""}>${esc(p.cn)}</label>`).join("");
+    if (ps.length > 1 && !val("cn")) document.querySelector("input[name=cn]").checked = true;
+    renderSubs();
+  }
+
+  function renderSubs() {
+    const p = prog(), sk = skip[pid(p)] || [];
+    $("subs").innerHTML = p.courses.map((c, i) => c.opts.length
+      ? `<div class="srow"><label><input type="checkbox" data-i="${i}" ${sk.includes(c.code) ? "" : "checked"}><span>${esc(c.name)}${c.shared ? "<em>lớp chung</em>" : ""}</span><span class="tc">${c.tc} TC${lockOf(p, c) ? `<b>Đã khóa${lockOf(p, c).gv ? " · " + esc(lockOf(p, c).gv) : ` ${optsOf(p, c).length}/${c.opts.length} lịch`}</b>` : ""}</span></label><button type="button" class="info${lockOf(p, c) ? " on" : ""}" data-code="${esc(c.code)}" aria-label="${lockOf(p, c) ? "Đang khóa" : "Khóa"} môn ${esc(c.name)}">${LOCK(!!lockOf(p, c))}</button></div>`
+      : `<div class="srow"><label class="none"><input type="checkbox" disabled><span>${esc(c.name)}</span><span class="tc">chưa có lịch</span></label></div>`).join("");
+    plan();
+  }
+
+  function plan() {
+    const p = prog(), sk = skip[pid(p)] || [];
+    const cs = p.courses.filter(c => c.opts.length && !sk.includes(c.code));
+    const buoi = val("buoi"), cach = val("cach");
+    if (!p.courses.some(c => c.opts.length)) {
+      list = []; return show(`D${p.khoa % 100} ${p.nganh} học kỳ này chỉ có ${p.courses.map(c => esc(c.name)).join(" và ")}, không có lịch học trên lớp.`);
+    }
+    if (!cs.length) { list = []; return show("Hãy tích ít nhất một môn."); }
+    // shortcut: duyệt hết tổ hợp; ổn với dữ liệu hiện có (tối đa vài chục nghìn tổ hợp), dữ liệu lớn hơn thì cần nhánh cận.
+    const fit = o => !buoi || buoiOf(o) === buoi || buoiOf(o) === "";
+    const OP = cs.map(c => optsOf(p, c)), LK = cs.map(c => !!lockOf(p, c)), combos = [];
+    (function walk(i, acc, ss) {
+      if (i === cs.length) return combos.push(acc.slice());
+      for (const o of OP[i])
+        if (!o.s.some(a => ss.some(b => clash(a, b)))) { acc.push(o); walk(i + 1, acc, ss.concat(o.s)); acc.pop(); }
+    })(0, [], []);
+    const days = cb => new Set(cb.flatMap(o => o.s.filter(s => !s[4]).map(s => s[0]))).size;
+    const score = cb => cb.reduce((n, o, i) => n + (LK[i] || fit(o)), 0);   // môn đã khóa không bị tính sáng/chiều
+    const best = Math.max(-1, ...combos.map(score));
+    // khi bằng số ngày: ít buổi lên trường cả kỳ hơn, rồi ít tiết trống giữa giờ hơn
+    const stats = cb => { const occ = {};
+      for (const o of cb) for (const s of o.s) if (!s[4]) for (let w = 0; w < 23; w++) if (s[3] >> w & 1) { const k = s[0] * 100 + w; occ[k] = occ[k] || []; for (let t = s[1]; t < s[1] + s[2]; t++) occ[k].push(t); }
+      const v = Object.keys(occ).length, g = Object.values(occ).reduce((n, ts) => n + Math.max(...ts) - Math.min(...ts) + 1 - new Set(ts).size, 0);
+      return { cb, d: days(cb), v, g }; };
+    list = combos.filter(cb => score(cb) === best).map(stats);
+    const cmp = (a, b) => a.d - b.d || a.v - b.v || a.g - b.g;
+    if (cach === "it") { list.sort(cmp); nBest = list.filter(x => !cmp(x, list[0])).length; }
+    else { nBest = 0; for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } }
+    idx = 0; wk = 0;
+    show(list.length ? "" : "Không xếp được lịch nào không trùng giờ với các môn đã chọn. Thử bỏ bớt một môn.", cs);
+  }
+
+  let lastCs = [], wk = 0, view = "list";
+  try { view = localStorage.getItem("xl-view") || "list"; } catch (e) {}
+  const W1 = new Date(2027, 0, 11);   // tuần 1 bắt đầu 11/01/2027 (theo file TKB)
+  const ddmm = n => { const t = new Date(W1); t.setDate(t.getDate() + n); return `${String(t.getDate()).padStart(2, "0")}/${String(t.getMonth() + 1).padStart(2, "0")}`; };
+  function show(msg, cs = lastCs) {
+    lastCs = cs;
+    if (msg) { $("out").innerHTML = `<p class="msg">${msg}</p>`; return; }
+    const { cb, d, v, g } = list[idx], buoi = val("buoi");
+    const items = cb.map((o, i) => ({ o, c: cs[i] }));
+    const onDays = [...new Set(items.flatMap(x => x.o.s.filter(s => !s[4]).map(s => s[0])))].sort();
+    const pp = prog(), off = buoi ? items.filter(x => !lockOf(pp, x.c) && buoiOf(x.o) !== buoi && buoiOf(x.o) !== "") : [];
+    const bName = { sang: "sáng", chieu: "chiều" };
+    const nhOf = x => { const l = lockOf(pp, x.c); return l && l.gv ? x.o.nh.filter(n => n[3] === l.gv) : x.o.nh; };
+    const nh = (o, x) => { const ns = x ? nhOf(x) : o.nh; return ns.map(n => `nhóm ${esc(n[0])}`).slice(0, 3).join(", ") + (ns.length > 3 ? ` +${ns.length - 3}` : "") + (x && lockOf(pp, x.c) ? " · đã khóa" : ""); };
+    const room = o => o.nh[0][1] ? ` · P.${esc(o.nh[0][1])}` : "";
+    const row = (x, ss, tag) => {
+      const t0 = Math.min(...ss.map(s => s[1])), t1 = Math.max(...ss.map(s => s[1] + s[2] - 1));
+      const m = ss.reduce((a, s) => a | s[3], 0);
+      return `<div class="cls"><b>Tiết ${t0}–${t1}</b><button type="button" class="cn" data-code="${esc(x.c.code)}">${esc(x.c.name)}<span class="chev" aria-hidden="true"> ›</span><small>${nh(x.o, x)}${tag || room(x.o)} · ${weeks(m)}</small></button></div>`;
+    };
+    const dayHtml = (dd, online) => {
+      const rows = items.map(x => [x, x.o.s.filter(s => s[0] === dd && !!s[4] === online)]).filter(r => r[1].length)
+        .sort((a, b) => Math.min(...a[1].map(s => s[1])) - Math.min(...b[1].map(s => s[1])));
+      return rows.length ? `<div class="day"><h3>${DAY[dd]}${online ? " · Online" : ""}</h3>${rows.map(r => row(r[0], r[1], online ? " · học online" : "")).join("")}</div>` : "";
+    };
+    const onlineDays = [...new Set(items.flatMap(x => x.o.s.filter(s => s[4]).map(s => s[0])))].sort();
+    const tc = cs.reduce((n, c) => n + c.tc, 0);
+    // ---- bảng tuần: mỗi tuần một bảng, vì lịch từng môn đổi theo tuần
+    const all = items.flatMap((x, i) => x.o.s.map(s => ({ s, i })));
+    const load = w => all.reduce((n, a) => n + (a.s[3] >> (w - 1) & 1 ? a.s[2] : 0), 0);
+    if (!wk) { wk = 1;   // chỉ tự chọn tuần đông lịch nhất khi vừa xếp lịch mới
+      for (let w = 2; w <= 23; w++) if (load(w) > load(wk)) wk = w; }
+    const gridHtml = () => {
+      const cols = [...new Set(all.map(a => a.s[0]))].sort();
+      const maxT = Math.max(12, ...all.map(a => a.s[1] + a.s[2] - 1));
+      const now = all.filter(a => a.s[3] >> (wk - 1) & 1);
+      const blocks = [];   // gộp các dòng liền nhau của cùng môn, cùng ngày thành một ô
+      for (const i of new Set(now.map(a => a.i))) for (const dd of cols) for (const on of [0, 1]) {
+        const ss = now.filter(a => a.i === i && a.s[0] === dd && a.s[4] === on).map(a => a.s).sort((a, b) => a[1] - b[1]);
+        for (const s of ss) { const last = blocks[blocks.length - 1];
+          if (last && last.i === i && last.d === dd && last.on === on && s[1] <= last.t1 + 1) last.t1 = Math.max(last.t1, s[1] + s[2] - 1);
+          else blocks.push({ i, d: dd, on, t0: s[1], t1: s[1] + s[2] - 1 }); }
+      }
+      let cells = `<div class="gh" style="grid-column:1;grid-row:1"></div>` + cols.map((dd, c) => `<div class="gh" style="grid-column:${c + 2};grid-row:1">${SHORT[dd]}</div>`).join("");
+      for (let r = 1; r <= maxT; r++) cells += `<div class="gt" style="grid-row:${r + 1}">${r}</div>` + cols.map((dd, c) => `<div class="gc${r === 6 ? " noon" : ""}" style="grid-column:${c + 2};grid-row:${r + 1}"></div>`).join("");
+      cells += blocks.map(b => { const x = items[b.i];
+        return `<button type="button" data-code="${esc(x.c.code)}" class="gb k${b.i % 3}${b.on ? " onl" : ""}" style="grid-column:${cols.indexOf(b.d) + 2};grid-row:${b.t0 + 1}/span ${b.t1 - b.t0 + 1}" title="${esc(x.c.name)} · tiết ${b.t0}–${b.t1}">
+          <b>${esc(x.c.name)}</b><small>${b.on ? "Online" : x.o.nh[0][1] ? "P." + esc(x.o.nh[0][1]) : ""}</small></button>`; }).join("");
+      return `<div class="wnav"><button type="button" data-w="-1" aria-label="Tuần trước" ${wk <= 1 ? "disabled" : ""}>‹</button>
+          <span><b>Tuần ${wk}</b> · ${ddmm((wk - 1) * 7)}–${ddmm((wk - 1) * 7 + 6)}</span>
+          <button type="button" data-w="1" aria-label="Tuần sau" ${wk >= 23 ? "disabled" : ""}>›</button></div>
+        ${now.length ? "" : `<p class="note" style="margin:0 0 8px">Tuần này không có buổi học nào.</p>`}
+        <div class="grid" style="grid-template-columns:2em repeat(${cols.length},minmax(0,1fr));--rows:${maxT};grid-template-rows:auto repeat(var(--rows),26px)" aria-label="Bảng lịch tuần ${wk}">${cells}</div>
+        <p class="note" style="margin-top:8px">Hàng là tiết, cột là thứ. Đường kẻ đậm ngăn buổi sáng (tiết 1–6) và chiều. Ô viền đứt là học online.</p>`;
+    };
+    $("out").innerHTML = `
+      <div class="big"><b>${d} ngày</b><span>lên trường mỗi tuần · ${cs.length} môn · ${tc} TC</span></div>
+      <p class="stat">${v} buổi lên trường cả kỳ · ${g} tiết trống giữa giờ</p>
+      <div class="week" aria-hidden="true">${[2, 3, 4, 5, 6, 7, 8].map(x => `<div class="${onDays.includes(x) ? "on" : ""}">${SHORT[x]}</div>`).join("")}</div>
+      ${off.length ? `<p class="warn">Không thể xếp hết vào buổi ${bName[buoi]} mà không trùng giờ: ${off.map(x => esc(x.c.name)).join(", ")} vẫn có lịch buổi khác.</p>` : ""}
+      <div class="seg view" style="--c:2;margin-bottom:14px">
+        <label><input type="radio" name="view" value="list" ${view === "list" ? "checked" : ""}>Danh sách</label>
+        <label><input type="radio" name="view" value="grid" ${view === "grid" ? "checked" : ""}>Bảng tuần</label>
+      </div>
+      ${view === "grid" ? gridHtml() : onDays.map(x => dayHtml(x, false)).join("") + onlineDays.map(x => dayHtml(x, true)).join("")}
+      <p class="meta">Phương án ${idx + 1}/${list.length}${idx < nBest ? ` · một trong ${nBest} phương án tốt nhất` : ""}</p>
+      <p class="tip">Bấm vào tên môn (hoặc nút ổ khóa ở vùng 1) để xem giảng viên và khóa môn. Môn đã khóa giữ nguyên lịch bạn chọn, không bị ảnh hưởng bởi sáng/chiều.</p>
+      ${list.length > 1 ? `<button class="again" id="again" type="button">Xem phương án khác</button>` : ""}`;
+    const a = $("again");
+    if (a) a.addEventListener("click", () => {
+      idx = (idx + 1) % list.length; show("");
+      const top = $("resTop"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      top.closest(".zone").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+      top.focus({ preventScroll: true });   // người dùng bàn phím/đọc màn hình cũng về đầu phương án
+    });
+  }
+
+  $("out").addEventListener("click", e => {
+    const b = e.target.closest("[data-w]"); if (!b || b.disabled) return;
+    wk = Math.min(23, Math.max(1, wk + +b.dataset.w)); show("");
+    const nb = $("out").querySelector(`[data-w="${b.dataset.w}"]`); (nb.disabled ? $("out").querySelector("[data-w]:not([disabled])") : nb).focus();
+  });
+  document.addEventListener("change", e => {
+    const n = e.target.name;
+    if (n === "nganh" || n === "khoa") { if (n === "nganh") $("cnSeg").innerHTML = ""; renderPickers(); }
+    else if (n === "cn") renderSubs();
+    else if (n === "buoi" || n === "cach") plan();
+    else if (n === "view") { view = e.target.value; try { localStorage.setItem("xl-view", view); } catch (err) {} show(""); $("out").querySelector(`input[value="${view}"]`).focus(); }
+    else if (e.target.closest("#subs")) {
+      const p = prog(), c = p.courses[+e.target.dataset.i], k = pid(p);
+      const s = new Set(skip[k] || []); e.target.checked ? s.delete(c.code) : s.add(c.code);
+      skip[k] = [...s];
+      try { localStorage.setItem("xl-skip", JSON.stringify(skip)); } catch (err) {}
+      plan();
+    }
+  });
+
+  const LABEL = { UDU: "UDU", AIoT: "AIoT" };
+  function route(focus) {
+    const two = location.hash === "#mon";
+    $("step1").hidden = two; $("step2").hidden = !two;
+    $("fab").hidden = !two; document.body.classList.toggle("two", two); menu(false);
+    if (two) { const p = prog(); $("pickName").textContent = `${LABEL[p.nganh]} · D${p.khoa % 100}${p.cn ? " · " + p.cn : ""}`; }
+    window.scrollTo(0, 0);
+    if (focus) (two ? $("pickName") : $("s1h")).focus({ preventScroll: true });
+  }
+  let pushed = false;   // đã đi từ trang 1 sang thì "quay lại" dùng lịch sử, để nút Back của điện thoại cũng đúng
+  $("confirm").addEventListener("click", () => { pushed = true; location.hash = "mon"; });
+  $("back").addEventListener("click", () => { if (pushed) { pushed = false; history.back(); } else location.hash = ""; });
+  addEventListener("hashchange", () => route(true));
+
+  // ---- Chi tiết môn + khóa môn (theo giảng viên hoặc theo lịch)
+  let dlgCode = "";
+  function openDetail(code, msg = "", keepFocus) {
+    const p = prog(), c = p.courses.find(x => x.code === code); if (!c) return;
+    dlgCode = code;
+    const ci = lastCs.findIndex(x => x.code === code), cur = list.length && ci >= 0 ? list[idx].cb[ci] : null;
+    const ok = optsOf(p, c), first = o => Math.min(...o.s.map(s => s[0] * 100 + s[1]));
+    const sorted = c.opts.slice().sort((a, b) => first(a) - first(b));   // thứ tự cố định theo thứ/tiết
+    const gvs = o => gvList(o).map(esc).join(", ") || "chưa có tên";
+    const lk = lockOf(p, c), allGv = [...new Set(c.opts.flatMap(gvList))];
+    const d = $("dlg"), keepScroll = d.open ? d.scrollTop : 0;
+    $("dlgBody").innerHTML = `
+      <div class="dh"><div><h3 id="dlgTitle">${esc(c.name)}</h3><p>${esc(c.code)} · ${c.tc} tín chỉ${c.shared ? " · lớp chung nhiều ngành" : ""}</p></div><button type="button" class="x" data-act="close" aria-label="Đóng">×</button></div>
+      <div class="db">
+        ${cur ? `<p class="gvnow">Giảng viên: <b>${lk && lk.gv ? esc(lk.gv) : gvs(cur)}</b></p>` : `<p class="zhint" style="margin-top:12px">Môn này đang không nằm trong lịch đề xuất.</p>`}
+        <p class="lockst">${lk ? `${LOCK(true)} Đã khóa${lk.gv ? " theo GV " + esc(lk.gv) : ` ${ok.length}/${c.opts.length} lịch`} · bỏ qua sáng/chiều` : `${LOCK(false)} Chưa khóa`}</p>
+        ${allGv.length > 1 ? `<h4>Khóa theo giảng viên</h4><div class="gvs">${allGv.map(g => `<button type="button" data-gv="${esc(g)}" aria-pressed="${lk && lk.gv === g}">${esc(g)}<small>${c.opts.filter(o => gvList(o).includes(g)).length} lịch</small></button>`).join("")}</div>` : ""}
+        <h4>Hoặc tích lịch muốn khóa${lk ? ` (${ok.length}/${c.opts.length})` : ""}</h4>
+        <p class="zhint">Tích lịch bạn muốn học. Không tích lịch nào là không khóa.</p>
+        ${sorted.map(o => `<label class="opt${o === cur ? " cur" : ""}"><input type="checkbox" data-oid="${esc(oid(o))}" ${lk && ok.includes(o) ? "checked" : ""}>
+          <div><b>${summary(o)}${o === cur ? " · đang xếp" : ""}</b><small>GV ${gvs(o)}</small></div></label>`).join("")}
+        <p class="dmsg" role="status">${msg}</p>
+        <div class="dbtn">${cur ? `<button type="button" class="main" data-act="pin">Khóa lịch đang xếp</button>` : ""}<button type="button" data-act="all" ${cur ? "" : 'style="grid-column:1/-1"'}>Mở khóa</button></div>
+      </div>`;
+    if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute("open", ""); } }
+    d.scrollTop = keepScroll;   // tích/bỏ tích không làm khung nhảy
+    if (keepFocus) { const t = $("dlgBody").querySelector(keepFocus); t && t.focus({ preventScroll: true }); } else $("dlgBody").querySelector(".x").focus();
+  }
+  let toastT;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+  function setAllow(lock, msg, focusSel, close) {
+    const p = prog(), k = pid(p); allow[k] = allow[k] || {};
+    if (lock) allow[k][dlgCode] = lock; else delete allow[k][dlgCode];
+    saveAllow(); renderSubs();
+    if (close) { $("dlg").close(); toast(msg); } else openDetail(dlgCode, msg, focusSel);
+  }
+  $("dlg").addEventListener("change", e => {
+    const ids = [...$("dlgBody").querySelectorAll("input[data-oid]:checked")].map(i => i.dataset.oid);
+    const sel = `input[data-oid="${e.target.dataset.oid}"]`;
+    setAllow(ids.length ? { ids } : null, ids.length ? `Đã khóa ${ids.length} lịch.` : "Đã bỏ khóa.", sel);   // không tích gì = không khóa
+  });
+  $("dlg").addEventListener("click", e => {
+    if (e.target === $("dlg")) return $("dlg").close();   // bấm ra nền tối để đóng
+    const g = e.target.closest("[data-gv]");
+    if (g) { const c = prog().courses.find(x => x.code === dlgCode), gv = g.dataset.gv;
+      return setAllow({ ids: c.opts.filter(o => gvList(o).includes(gv)).map(oid), gv }, `Đã khóa ${c.name} theo GV ${gv}.`, "", true); }
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "close") $("dlg").close();
+    else if (a.dataset.act === "pin") { const ci = lastCs.findIndex(x => x.code === dlgCode); const o = list[idx].cb[ci], gs = gvList(o);
+      setAllow({ ids: [oid(o)], ...(gs.length === 1 ? { gv: gs[0] } : {}) }, `Đã khóa ${lastCs[ci].name}.`, "", true); }
+    else setAllow(null, `Đã mở khóa ${prog().courses.find(c => c.code === dlgCode).name}.`, "", true);
+  });
+  $("dlg").addEventListener("close", () => { const t = document.querySelector(`[data-code="${dlgCode}"]`); t && t.focus({ preventScroll: true }); });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-code]"); if (b && !b.closest("#dlg")) openDetail(b.dataset.code); });
+
+  // Nút "đi nhanh" kiểu AssistiveTouch
+  function menu(open, focusFab) {
+    $("fabMenu").hidden = !open; $("fab").setAttribute("aria-expanded", open);
+    if (open) $("fabMenu").querySelector("button").focus();
+    else if (focusFab) $("fab").focus();
+  }
+  function jump(id) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, behavior = still ? "auto" : "smooth";
+    if (id === "top") return window.scrollTo({ top: 0, behavior });
+    const el = $(id), target = el.closest(".zone") || el;
+    target.scrollIntoView({ behavior, block: "start" });
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
+  }
+  $("fab").addEventListener("click", () => menu($("fabMenu").hidden));
+  $("fabMenu").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    menu(false);
+    b.dataset.go === "back" ? $("back").click() : jump(b.dataset.go);
+  });
+  $("fabMenu").addEventListener("keydown", e => {
+    const items = [...$("fabMenu").querySelectorAll("button")], i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("fabMenu").hidden) menu(false, true); });
+  document.addEventListener("pointerdown", e => { if (!$("fabMenu").hidden && !e.target.closest("#fabMenu,#fab")) menu(false); });
+
+  window.__planner = { DATA, clash, get list() { return list; } };   // cho kiểm thử tự động
+  renderPickers();
+  route(false);
+}
+</script>
+</body>
+</html>
